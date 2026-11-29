@@ -21,11 +21,29 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE libs)
 | `math/include/constrains.hpp` | 限幅、`wrap(input, min, max)` 周期回绕、绝对值限幅 |
 | `math/include/geometry.hpp` | 三维向量、四元数运算与欧拉角转换 |
 | `math/include/quantize.hpp` | `dequantize(value, min, max, bits)` 协议整数反量化；调用方保证位宽 1～31、数值在范围内且有限的 `min < max` |
+| `math/include/ramp.hpp` | 按每次更新的上升、下降步长逐步逼近目标值 |
 | `filters/include/biquad.hpp` | 二阶滤波系数、状态、更新和复位 |
 | `filters/include/iir.hpp` | 二阶 Butterworth 低通/高通与陷波器系数设计 |
 | `filters/include/kalman_1d.hpp` | 当前为空，尚未实现 |
 | `control/include/pid.hpp` | 位置式 PID、外部微分输入及可组合的积分/微分选项 |
 | `control/include/smc.hpp` | 指数、幂次、终端、速度积分和误差积分滑模控制器 |
+
+## ramp
+
+```cpp
+#include "ramp.hpp"
+
+math::ramp velocity(0.0f, 0.01f); // 初值和每次更新的步长
+float next = velocity.update(1.0f);
+```
+
+`update()` 按每次调用的步长趋近目标；`set_step()` 设置双向步长，
+`set_up_step()` 和 `set_down_step()` 分别设置，均取绝对值。构造步长应非负，
+输入应为有限值，同一实例须串行访问。
+
+`set_value()` 不改变 `reached()`。仅当更新前的差值严格小于对应步长时，
+`reached()` 才为 true；恰好差一步时要等下一次更新。步长为零时无法向该方向移动，
+上升步长为零时即使已到达目标，`reached()` 也不会置 true。
 
 ## pid
 
